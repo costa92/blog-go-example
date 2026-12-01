@@ -1,0 +1,23 @@
+config:
+  adminAddr: 127.0.0.1:13003
+  statsAddr: 127.0.0.1:23003
+  readinessAddr: 127.0.0.1:33003
+mcp:
+  port: 3003
+  statefulMode: stateless
+  policies:
+    jwtAuth:
+      mode: strict
+      issuer: lab
+      audiences: [lab-mcp]
+      jwks:
+        file: ./jwt/jwks.json  # 先 go run ./lab -mint agentgateway/jwt，在 agentgateway/ 目录里启动
+    mcpAuthorization:
+      rules:
+      - '{"list_branches": "read", "export_report": "write", "delete_branch": "destructive"}[mcp.tool.name] == "read"'
+      - '{"list_branches": "read", "export_report": "write", "delete_branch": "destructive"}[mcp.tool.name] == "write" && jwt.role in ["writer", "admin"]'
+      - '{"list_branches": "read", "export_report": "write", "delete_branch": "destructive"}[mcp.tool.name] == "destructive" && jwt.role == "admin"'
+  targets:
+  - name: sdk
+    mcp:
+      host: http://127.0.0.1:8941/

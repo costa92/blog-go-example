@@ -1,0 +1,15 @@
+config:
+  adminAddr: 127.0.0.1:13001
+  statsAddr: 127.0.0.1:23001
+  readinessAddr: 127.0.0.1:33001
+mcp:
+  port: 3001
+  statefulMode: stateless
+  policies:
+    mcpAuthorization:
+      rules:
+      - 'mcp.tool.name == "list_branches"'
+  targets:
+  - name: gomcp
+    mcp:
+      host: http://127.0.0.1:8942/
