@@ -126,6 +126,9 @@ def main():
     ys = [st["duration_seconds"] for n in neon for st in n]
     slope, icpt = statistics.linear_regression(xs, ys)
     print(f"  Neon 每次生成 耗时与输出 token 相关系数 {statistics.correlation(xs, ys):.3f}，约 {1 / slope:.0f} token/s，固定开销约 {icpt:.0f}s")
+    tps = [x / y for x, y in zip(xs, ys) if x > 1000]
+    print(f"  其中输出超过 1000 token 的 {len(tps)} 次，单次吞吐 {min(tps):.0f}–{max(tps):.0f} token/s")
+    print(f"  去掉 Neon 后每次运行（Hydrogen + 工具调度）中位数 {statistics.median(r['reported_s'] - s['neon_s'] for r, s in zip(arms['orch'], sp)):.0f}s")
     work = [sum(v for t, v in r["tools"].items() if t not in ("update_steps", "exit_plan_mode", "enter_plan_mode")) for r in arms["orch"]]
     print(f"  Orchestrator 写文件、跑命令的工具调用中位数 {statistics.median(work):.0f}")
     for a in ARMS:

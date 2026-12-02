@@ -53,7 +53,7 @@ python3 chart.py
 - 本机的临时目录统一换成 `/tmp/orchbench`，用户名和主目录换成 `user` / `/home/user`。
 - agy 事件流里逐字流出的 `text_delta` 删掉了（会把路径切成碎片，没法替换）；完整回复保留在 `result` 事件里。
 - Claude Code 的 `rate_limit_event` 只保留 `status`，额度用量和账号的超额设置删掉了。以上都由 `scrub.py` 完成。
-- 第一次跑的时候我停进程没停干净，旧进程和新进程同时往同一个日志写；那批数据全部丢弃。补第 3 轮时，Orchestrator 那 10 次的日志被我早期的脱敏写法误删了带 `text_delta` 的完成事件，Neon / Hydrogen 拆分无法复现，也整轮丢弃，等配额重置后重跑（之后改用会校验步骤数的 `scrub.py`）。`logs/` 里只有干净的 60 次。另外 agy 的 Claude 配额触发 429 之后，`agy + Opus` 那一组也整组去掉了，不在这次对比范围里。
+- 第一次跑的时候我停进程没停干净，旧进程和新进程同时往同一个日志写；那批数据全部丢弃。补第 3 轮时，Orchestrator 那 10 次的日志被我早期的脱敏写法误删了带 `text_delta` 的完成事件，Neon / Hydrogen 拆分无法复现，也整轮丢弃，等配额重置后重跑（之后改用会校验步骤数的 `scrub.py`）。`logs/` 里只有干净的 60 次。
 
 ## 结果（2026-12-02）
 

@@ -67,7 +67,7 @@ def where_time(ax, total, fs=11, label_fs=12):
     ax.bar(0, m[2], 0.55, bottom=m[0] + m[1], color=TOOL, label="工具与调度")
     c = [v / 60 for v in total["cc"]]
     ax.bar(1, c[0], 0.55, color=CC, label="Opus 生成")
-    ax.bar(1, c[1], 0.55, bottom=c[0], color=CCT, label="跑命令（含自测）")
+    ax.bar(1, c[1], 0.55, bottom=c[0], color=CCT, label="工具与其他")
     for x, parts in [(0, m), (1, c)]:
         b = 0
         for v in parts:
