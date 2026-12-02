@@ -40,7 +40,7 @@ python3 chart.py
 
 ## 两个框架怎么隔离
 
-- **agy** 用空的 `HOME` 运行：不读本机的 `GEMINI.md`、插件和自定义 agent，登录不受影响。Orchestrator 不接受 `--effort`，规划和执行的思考强度用的是账号的默认设置，没有改过。
+- **agy** 用空的 `HOME` 运行：不读本机的 `GEMINI.md`、插件和自定义 agent，登录不受影响。Orchestrator 不接受 `--effort`，规划和执行的思考强度用的是默认设置，没有改过。CLI 不显示档位，但对话库 `gen_metadata` 里有（显示名如「Gemini 4 Neon (High)」）：用 agy 1.5.22 在空 HOME 下复查，默认是 Neon High 规划、Hydrogen High 执行。实验时是 1.5.20，当时的对话库已随工作目录清理，没法回查。
 - **Claude Code** 用 `--setting-sources "" --strict-mcp-config --disable-slash-commands --no-session-persistence`：不读任何 settings、hooks、MCP 和 CLAUDE.md，保留默认系统提示和内置工具。
 - 两边都开了跳过权限确认（`--dangerously-skip-permissions`），提示词完全相同：上一篇的题面，把最后一句「只返回代码块」换成「在当前目录写 `solution.go`，可以自己写测试，判分时会删掉所有 `*_test.go` 换成隐藏测试」。
 
