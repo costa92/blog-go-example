@@ -6,7 +6,7 @@
 
 | 组 | 框架 | 模型 |
 |---|---|---|
-| `orch` | Antigravity CLI（agy）1.5.20，`-p` 无头模式 | `gemini-pro-orchestrator-neon`，即 Orchestrator (Neon)：Gemini 4 Neon 规划和复核，Gemini 4 Hydrogen 执行 |
+| `orch` | Antigravity CLI（agy）1.5.20，`-p` 无头模式 | `gemini-pro-orchestrator-neon`，即 Orchestrator (Neon)：Gemini 4 Neon 规划，执行受阻时接回；Gemini 4 Hydrogen 执行 |
 | `cc-opus` | Claude Code 2.1.333，`-p` 无头模式 | `claude-opus-5-5`，`--effort high` |
 
 这是教学用的复现脚本，题目是自己出的，每题每组只跑 3 轮，不是 agent 基准。
@@ -16,7 +16,7 @@
 | 文件 | 作用 |
 |---|---|
 | `run.py` | `python3 run.py <orch\|cc-opus> [--runs N] [--jobs N] [--tasks a,b]`：建空模块、调 agent、判分，结果追加到 `logs/runs.jsonl`，原始事件流存 `logs/raw/<组>/<题>-<轮>.jsonl`；已有的 (题, 组, 轮) 跳过 |
-| `report.py` | 只读 `logs/`，打印文章里的数字（「留下了自己写的测试」除外，那一项是对着原始事件流人工核对的） |
+| `report.py` | 只读 `logs/`，打印文章里的汇总、分工和耗时拆分；parmap、toposort 的过程细节、单次耗时和时间线要看 `logs/raw/` 的事件流，配额读数是手工记录 |
 | `chart.py` | 从 `logs/` 画 `chart.png` |
 | `scrub.py` | 发布日志前替换本机路径和用户名、删掉 agy 的 `text_delta`，并校验 Orchestrator 的步骤数没被删错 |
 | `logs/runs.jsonl` | 每次运行一行：耗时、token、工具调用次数、Orchestrator 每次生成用的模型、判分结果、agent 最后一段回复 |
@@ -72,4 +72,4 @@ Orchestrator 的 255 次生成里 Neon 63 次、Hydrogen 192 次，但 Neon 的�
 - 10 道题都是单文件、只用标准库的小题，题面写清了接口；没有已有代码库、没有多文件改动，Orchestrator 宣传的「规划 + 执行」分工在这种题上发挥空间有限。
 - 每题 3 轮，只跑了一天、一台机器、一个账号。每组各开 2 个并发。
 - Claude Code 的生成耗时用 CLI 报的 `duration_api_ms`；agy 用每步的 `duration_seconds`，两者口径接近但不完全相同。
-- Claude Code 报的 `total_cost_usd` 是按 API 价目折算的金额，实际走订阅；我没找到通过 Gemini API 调用 Orchestrator (Neon) 的方式，只有配额百分比，没有金额。
+- Claude Code 报的 `total_cost_usd` 是按 API 价目折算的金额，不代表实际支出；我没找到通过 Gemini API 调用 Orchestrator (Neon) 的方式，只有配额百分比，没有金额。

@@ -139,6 +139,7 @@ def main():
     api = [r["api_s"] for r in cc]
     print(f"  Claude Code 模型 API         合计 {sum(api):6.0f}  中位数 {statistics.median(api):5.0f}")
     print(f"  Claude Code 工具与其他       合计 {sum(r['reported_s'] for r in cc) - sum(api):6.0f}")
+    print(f"  Claude Code CLI 自报耗时中位数 {statistics.median(r['reported_s'] for r in cc):.0f}s（与上面「去掉 Neon」同口径）")
     for r in sorted(cc, key=lambda r: -r["reported_s"])[:2]:
         print(f"    最慢：{r['task']} run{r['run']} 总 {r['reported_s']:.0f}s，其中 API {r['api_s']:.0f}s，{r['num_turns']} 轮，{r['tools']}")
 
