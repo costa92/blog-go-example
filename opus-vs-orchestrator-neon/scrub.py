@@ -17,7 +17,8 @@ def main():
     flat = re.sub(r"[/_.]", "-", work)
     subs = [(re.escape(work), "/tmp/orchbench"), (re.escape(flat), "-tmp-orchbench"),
             # 截断在路径中间的碎片，比如 final_text 只留了末尾 1500 字
-            (r"[\w./-]*" + re.escape(work[len(work) // 2:]), "/tmp/orchbench"),
+            (r"[\w./-]*" + re.escape(work[-16:]), "/tmp/orchbench"),
+            (r"[\w./-]*/" + re.escape(work.rsplit("/", 1)[1]) + r"/(?=(?:orch|cc-opus|grade)-)", "/tmp/orchbench/"),
             (re.escape(f"/home/{user}"), "/home/user"), (rf"\b{re.escape(user)}\b", "user")]
 
     def clean(s):

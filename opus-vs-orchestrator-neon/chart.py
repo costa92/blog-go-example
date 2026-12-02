@@ -71,7 +71,7 @@ def where_time(ax, total, fs=11, label_fs=12):
     for x, parts in [(0, m), (1, c)]:
         b = 0
         for v in parts:
-            if v > 3:
+            if v > 5:
                 ax.text(x, b + v / 2, f"{v:.0f}", ha="center", va="center", color=BG, fontsize=fs, weight="bold")
             b += v
         ax.text(x, b + 1, f"共 {b:.0f} 分钟", ha="center", va="bottom", color=FG, fontsize=fs + 1)
