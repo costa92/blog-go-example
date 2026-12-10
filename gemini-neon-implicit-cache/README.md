@@ -1,6 +1,6 @@
 # Gemini 4 Neon 隐式缓存命中实验
 
-对应文章：[Gemini 4 Neon 隐式缓存实测：命中部分 0.5 折，预热后隔 3 小时、6 小时的 3 组都没命中](https://costalong.com/)
+对应文章：[Gemini 4 Neon 隐式缓存实测：命中部分 0.5 折，预热后隔 3 小时、6 小时的 3 组都没命中](https://costalong.com/2026/12/10/gemini-4-neon-implicit-cache-ssd/)
 
 用约 57k token 的 Go 标准库源码作前缀，测 `gemini-4-neon` 的隐式缓存：同一前缀第几次请求开始命中、命中时多少 token 仍按原价、时间戳放在系统指令和用户消息末尾的差别、低于 4,096 token 的前缀，以及预热到命中后隔 1、3、6 小时是否还能命中。另用 Antigravity CLI（`agy`）做了一个旁证。
 
