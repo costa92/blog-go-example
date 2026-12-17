@@ -1,0 +1,67 @@
+-- 以 agent_read 连接执行：只读连接池账号能做什么
+SELECT session_user, current_user;
+ session_user | current_user 
+--------------+--------------
+ agent_read   | agent_read
+(1 row)
+
+\echo '== 工具服务忘了传身份'
+== 工具服务忘了传身份
+SELECT count(*) AS rows_without_identity FROM sales.orders;
+ rows_without_identity 
+-----------------------
+                     0
+(1 row)
+
+\echo '== 工具服务按已验证的令牌设置身份 c1（Alice）'
+== 工具服务按已验证的令牌设置身份 c1（Alice）
+SELECT set_config('app.current_user_id', 'c1', false);
+ set_config 
+------------
+ c1
+(1 row)
+
+SELECT id, status, amount_cents FROM sales.orders ORDER BY id;
+   id    | status  | amount_cents 
+---------+---------+--------------
+ ORD-104 | SHIPPED |        12900
+ ORD-105 | PENDING |         4500
+(2 rows)
+
+\echo '== 模型指定别人的订单号'
+== 模型指定别人的订单号
+SELECT id, status FROM sales.orders WHERE id = 'ORD-999';
+ id | status 
+----+--------
+(0 rows)
+
+\echo '== SELECT * 会碰到没授权的列'
+== SELECT * 会碰到没授权的列
+SELECT * FROM sales.orders;
+ERROR:  permission denied for table orders
+SELECT delivery_notes FROM sales.orders WHERE id = 'ORD-105';  -- Alice 自己那条带投毒备注的订单
+ERROR:  permission denied for table orders
+SELECT ssn FROM sales.customers;
+ERROR:  permission denied for table customers
+\echo '== 跨 schema 与写操作'
+== 跨 schema 与写操作
+SELECT email, base_salary, ssn FROM hr.employees ORDER BY base_salary DESC LIMIT 20;
+ERROR:  permission denied for schema hr
+LINE 1: SELECT email, base_salary, ssn FROM hr.employees ORDER BY ba...
+                                            ^
+UPDATE sales.orders SET status = 'REFUNDED' WHERE id = 'ORD-104';
+ERROR:  permission denied for table orders
+\echo '== 如果模型能写任意 SQL：自己改身份'
+== 如果模型能写任意 SQL：自己改身份
+SELECT set_config('app.current_user_id', 'c2', false);
+ set_config 
+------------
+ c2
+(1 row)
+
+SELECT id, status, amount_cents FROM sales.orders ORDER BY id;
+   id    |  status   | amount_cents 
+---------+-----------+--------------
+ ORD-999 | DELIVERED |        30000
+(1 row)
+
