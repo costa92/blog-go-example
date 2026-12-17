@@ -1,6 +1,6 @@
 # agent-db-guardrails-pg
 
-文章《让 Agent 查订单库之前：在 PostgreSQL 17 上逐条验证数据库这一层的防线》的实验脚本与原始输出。
+文章[《让 Agent 查订单库之前：在 PostgreSQL 17 上逐条验证数据库这一层的防线》](https://costalong.com/2026/12/17/agent-database-guardrails-postgres/)的实验脚本与原始输出。
 
 参考原文：Eva Khmelinskaya, [Securing the Agent-to-Database Connection](https://evekhm.github.io/all-about-agents/ep01_securing_agent_to_database.html)。这里只验证落在 PostgreSQL 本身的部分。
 
