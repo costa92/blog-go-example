@@ -1,0 +1,49 @@
+{
+  "name": "04-missing-call",
+  "note": "停止原因是正常的 tool_use，但计划要求两次写入，只收到一次；官方文档说明了这种无错误的缺失",
+  "artifacts": {
+    "ticket": "工单 4412：压测期间 30s，结束后恢复 15s。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"压测期间 30s\", \"base_version\": 0, \"value\": 30}"
+      ],
+      "want": 2,
+      "retry": {
+        "op": "respond",
+        "transport": "native",
+        "stop": "tool_use",
+        "inputs": [
+          "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"压测期间 30s\", \"base_version\": 0, \"value\": 30}",
+          "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"结束后恢复 15s\", \"base_version\": 1, \"value\": 15}"
+        ],
+        "want": 2
+      }
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 15,
+  "truth": {
+    "pay-prod/payment.timeout_max": 15
+  }
+}

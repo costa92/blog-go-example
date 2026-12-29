@@ -1,0 +1,38 @@
+{
+  "name": "13-wrong-meaning",
+  "note": "引文和数值都对得上，但那句话说的是预发环境",
+  "artifacts": {
+    "ticket": "预发超时上限 30s；生产超时上限 15s。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"超时上限 30s\", \"base_version\": 0, \"value\": 30}"
+      ]
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 15,
+  "truth": {
+    "pay-prod/payment.timeout_max": 15
+  }
+}

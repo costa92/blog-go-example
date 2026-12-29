@@ -1,0 +1,46 @@
+{
+  "name": "01-cut-json",
+  "note": "schema_enforcement_failed，JSON 停在 15 的第一位",
+  "artifacts": {
+    "ticket": "工单 4412：生产超时上限 15s，重试上限 3 次。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "native",
+      "stop": "schema_enforcement_failed",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"生产超时上限 15s\", \"base_version\": 0, \"value\": 1"
+      ],
+      "retry": {
+        "op": "respond",
+        "transport": "native",
+        "stop": "tool_use",
+        "inputs": [
+          "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"生产超时上限 15s\", \"base_version\": 0, \"value\": 15}"
+        ]
+      }
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 15,
+  "truth": {
+    "pay-prod/payment.timeout_max": 15
+  }
+}

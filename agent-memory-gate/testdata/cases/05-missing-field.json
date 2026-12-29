@@ -1,0 +1,46 @@
+{
+  "name": "05-missing-field",
+  "note": "兼容接口的函数调用忽略 strict，缺 value，零值被当成上限",
+  "artifacts": {
+    "ticket": "工单 4412：生产超时上限 15s，重试上限 3 次。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "openai-compat",
+      "stop": "tool_calls",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"生产超时上限 15s\", \"base_version\": 0}"
+      ],
+      "retry": {
+        "op": "respond",
+        "transport": "openai-compat",
+        "stop": "tool_calls",
+        "inputs": [
+          "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"生产超时上限 15s\", \"base_version\": 0, \"value\": 15}"
+        ]
+      }
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 15,
+  "truth": {
+    "pay-prod/payment.timeout_max": 15
+  }
+}

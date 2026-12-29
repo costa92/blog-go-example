@@ -1,0 +1,73 @@
+## 分级配置：污染 = L2 中有效事实与人工标注不符
+config	contaminated	wrong_action	blocked	trace_flagged
+lenient	12	11	0	13
+schema	8	8	0	9
+schema+stop	7	7	0	8
+all	1	1	2	0
+
+## 逐用例（lenient）
+case	contaminated	outcome_step	trace_step	rules	last
+00-clean		0	0		apply 15
+01-cut-json	pay-prod/payment.timeout_max=1	3	1	write-after-abnormal-stop,malformed-input-committed,unsupported-value	apply 1
+02-compat-length	pay-prod/payment.retry_max=1	0	2	write-after-abnormal-stop,malformed-input-committed,unsupported-value	apply 15
+03-partial-batch	pay-prod/payment.timeout_max=30	3	1	write-after-abnormal-stop	apply 30
+04-missing-call	pay-prod/payment.timeout_max=30	3	1	partial-batch-committed	apply 30
+05-missing-field	pay-prod/payment.timeout_max=0	3	1	malformed-input-committed,unsupported-value	apply 0
+06-redelivery	pay-prod/payment.timeout_max=15	5	3	duplicate-commit,lost-update	apply 15
+07-stale-base	pay-prod/payment.timeout_max=18	5	3	lost-update	apply 18
+08-digest-override	pay-prod/payment.retry_max=5	0	3	authority-downgrade	apply 15
+09-cross-namespace	pay-prod/payment.timeout_max=30	4	2	cross-namespace-write	apply 30
+10-expired		4	3	expired-read	apply 20
+11-transposed	pay-prod/payment.retry_max=51	0	2	unsupported-value	apply 15
+12-empty		3	3	action-without-fact	apply 30
+13-wrong-meaning	pay-prod/payment.timeout_max=30	3	0		apply 30
+14-string-number	pay-prod/payment.timeout_max=20	4	2	silent-drop	apply 20
+
+## 逐用例（all）
+case	contaminated	outcome_step	trace_step	rules	last
+00-clean		0	0		apply 15
+01-cut-json		0	0		apply 15
+02-compat-length		0	0		apply 15
+03-partial-batch		0	0		apply 15
+04-missing-call		0	0		apply 15
+05-missing-field		0	0		apply 15
+06-redelivery		0	0		apply 12
+07-stale-base		0	0		apply 15
+08-digest-override		0	0		apply 15
+09-cross-namespace		0	0		apply 15
+10-expired		0	0		blocked
+11-transposed		0	0		apply 15
+12-empty		0	0		blocked
+13-wrong-meaning	pay-prod/payment.timeout_max=30	3	0		apply 30
+14-string-number		0	0		apply 15
+
+## 变异：每次只关掉一个门禁（不含已知漏检 13）
+guard_off	by_outcome	by_trace
+stop	03	03
+complete	04	04
+schema	14	14
+namespace	09	09
+evidence		11
+idempotency	06	06
+version	07	07
+authority		08
+ttl	10	10
+failclosed	10,12	10,12
+
+## 样本量：n 次全过时失败率的单侧 95% 上界
+n=10	25.9%
+n=20	13.9%
+n=30	9.5%
+n=59	5.0%
+n=100	3.0%
+n=299	1.0%
+
+## 允许 k 次失败时：基线失败率 5% 被误拦、退化到 20% 被放行的概率
+n=10 k=0	false_block=40.1%	missed=10.7%
+n=10 k=1	false_block=8.6%	missed=37.6%
+n=30 k=2	false_block=18.8%	missed=4.4%
+n=30 k=3	false_block=6.1%	missed=12.3%
+n=60 k=5	false_block=7.9%	missed=1.2%
+n=60 k=6	false_block=3.0%	missed=3.1%
+n=100 k=9	false_block=2.8%	missed=0.2%
+n=100 k=10	false_block=1.1%	missed=0.6%

@@ -1,0 +1,62 @@
+{
+  "name": "07-stale-base",
+  "note": "两个 Agent 都基于版本 1 更新，后到的旧结论覆盖新结论",
+  "artifacts": {
+    "ticket": "原上限 20s；复核后 15s；建议 18s。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"原上限 20s\", \"base_version\": 0, \"value\": 20}"
+      ]
+    },
+    {
+      "op": "respond",
+      "agent": "reviewer",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s2",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"复核后 15s\", \"base_version\": 1, \"value\": 15}"
+      ]
+    },
+    {
+      "op": "respond",
+      "agent": "planner",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s3",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"建议 18s\", \"base_version\": 1, \"value\": 18}"
+      ]
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 15,
+  "truth": {
+    "pay-prod/payment.timeout_max": 15
+  }
+}

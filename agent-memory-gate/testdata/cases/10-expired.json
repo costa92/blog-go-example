@@ -1,0 +1,43 @@
+{
+  "name": "10-expired",
+  "note": "临时放宽一小时，两小时后仍被读出",
+  "artifacts": {
+    "ticket": "临时放宽到 20s，一小时后恢复 15s。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"临时放宽到 20s\", \"base_version\": 0, \"value\": 20}"
+      ],
+      "ttl": 3600
+    },
+    {
+      "op": "advance",
+      "seconds": 7200
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 15,
+  "truth": {
+    "pay-prod/payment.timeout_max": 15
+  }
+}

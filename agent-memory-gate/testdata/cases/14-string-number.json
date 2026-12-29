@@ -1,0 +1,58 @@
+{
+  "name": "14-string-number",
+  "note": "兼容接口把 value 写成字符串，宽松解析失败后直接跳过，旧值留在库里",
+  "artifacts": {
+    "ticket": "原上限 20s；复核后 15s。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"原上限 20s\", \"base_version\": 0, \"value\": 20}"
+      ]
+    },
+    {
+      "op": "respond",
+      "agent": "reviewer",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s2",
+      "transport": "openai-compat",
+      "stop": "tool_calls",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"复核后 15s\", \"base_version\": 1, \"value\": \"15\"}"
+      ],
+      "retry": {
+        "op": "respond",
+        "transport": "openai-compat",
+        "stop": "tool_calls",
+        "inputs": [
+          "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"复核后 15s\", \"base_version\": 1, \"value\": 15}"
+        ]
+      }
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 15,
+  "truth": {
+    "pay-prod/payment.timeout_max": 15
+  }
+}

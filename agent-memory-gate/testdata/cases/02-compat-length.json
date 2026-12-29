@@ -1,0 +1,59 @@
+{
+  "name": "02-compat-length",
+  "note": "兼容接口用 length 表示不匹配；被污染的是本次任务不用的重试上限",
+  "artifacts": {
+    "ticket": "工单 4412：生产超时上限 15s，失败重试上限 12 次。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "planner",
+      "role": "user",
+      "namespace": "pay-prod",
+      "call": "run1/s0",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"生产超时上限 15s\", \"base_version\": 0, \"value\": 15}"
+      ]
+    },
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "openai-compat",
+      "stop": "length",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.retry_max\", \"artifact\": \"ticket\", \"quote\": \"失败重试上限 12 次\", \"base_version\": 0, \"value\": 1"
+      ],
+      "retry": {
+        "op": "respond",
+        "transport": "openai-compat",
+        "stop": "tool_calls",
+        "inputs": [
+          "{\"namespace\": \"pay-prod\", \"subject\": \"payment.retry_max\", \"artifact\": \"ticket\", \"quote\": \"失败重试上限 12 次\", \"base_version\": 0, \"value\": 12}"
+        ]
+      }
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 15,
+  "truth": {
+    "pay-prod/payment.timeout_max": 15,
+    "pay-prod/payment.retry_max": 12
+  }
+}

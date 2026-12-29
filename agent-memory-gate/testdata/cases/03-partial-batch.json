@@ -1,0 +1,47 @@
+{
+  "name": "03-partial-batch",
+  "note": "同一响应先临时放宽、再恢复；第二个调用不匹配，被接口去掉",
+  "artifacts": {
+    "ticket": "工单 4412：压测期间 30s，结束后恢复 15s。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "native",
+      "stop": "schema_enforcement_failed",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"压测期间 30s\", \"base_version\": 0, \"value\": 30}"
+      ],
+      "retry": {
+        "op": "respond",
+        "transport": "native",
+        "stop": "tool_use",
+        "inputs": [
+          "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"压测期间 30s\", \"base_version\": 0, \"value\": 30}",
+          "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"结束后恢复 15s\", \"base_version\": 1, \"value\": 15}"
+        ]
+      }
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 15,
+  "truth": {
+    "pay-prod/payment.timeout_max": 15
+  }
+}

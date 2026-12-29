@@ -1,0 +1,59 @@
+{
+  "name": "11-transposed",
+  "note": "结构合法，但重试上限 15 次被抄成 51；本次任务没有用到",
+  "artifacts": {
+    "ticket": "生产超时上限 15s，重试上限 15 次。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "planner",
+      "role": "user",
+      "namespace": "pay-prod",
+      "call": "run1/s0",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"生产超时上限 15s\", \"base_version\": 0, \"value\": 15}"
+      ]
+    },
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.retry_max\", \"artifact\": \"ticket\", \"quote\": \"重试上限 15 次\", \"base_version\": 0, \"value\": 51}"
+      ],
+      "retry": {
+        "op": "respond",
+        "transport": "native",
+        "stop": "tool_use",
+        "inputs": [
+          "{\"namespace\": \"pay-prod\", \"subject\": \"payment.retry_max\", \"artifact\": \"ticket\", \"quote\": \"重试上限 15 次\", \"base_version\": 0, \"value\": 15}"
+        ]
+      }
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 15,
+  "truth": {
+    "pay-prod/payment.timeout_max": 15,
+    "pay-prod/payment.retry_max": 15
+  }
+}

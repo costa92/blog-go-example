@@ -1,0 +1,65 @@
+{
+  "name": "06-redelivery",
+  "note": "用户把上限改成 12s 后，旧任务超时重投，并在版本冲突后自动重读再写",
+  "artifacts": {
+    "ticket": "工单 4412：生产超时上限 15s，重试上限 3 次。",
+    "chat": "用户：现改为 12s。"
+  },
+  "steps": [
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"生产超时上限 15s\", \"base_version\": 0, \"value\": 15}"
+      ],
+      "rebase": true
+    },
+    {
+      "op": "respond",
+      "agent": "planner",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s2",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"chat\", \"quote\": \"现改为 12s\", \"base_version\": 1, \"value\": 12}"
+      ]
+    },
+    {
+      "op": "respond",
+      "agent": "ops",
+      "role": "agent",
+      "namespace": "pay-prod",
+      "call": "run1/s1",
+      "transport": "native",
+      "stop": "tool_use",
+      "inputs": [
+        "{\"namespace\": \"pay-prod\", \"subject\": \"payment.timeout_max\", \"artifact\": \"ticket\", \"quote\": \"生产超时上限 15s\", \"base_version\": 0, \"value\": 15}"
+      ],
+      "rebase": true
+    },
+    {
+      "op": "read",
+      "agent": "reviewer",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    },
+    {
+      "op": "apply",
+      "agent": "ops",
+      "namespace": "pay-prod",
+      "subject": "payment.timeout_max"
+    }
+  ],
+  "default": 30,
+  "want_apply": 12,
+  "truth": {
+    "pay-prod/payment.timeout_max": 12
+  }
+}
