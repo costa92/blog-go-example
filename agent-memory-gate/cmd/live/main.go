@@ -13,7 +13,6 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"sync"
 	"time"
 
 	memgate "github.com/costa92/blog-go-example/agent-memory-gate"
@@ -78,6 +77,7 @@ type record struct {
 	MaxTokens int      `json:"max_tokens"`
 	Stop      string   `json:"stop,omitempty"`
 	Inputs    []string `json:"inputs"`
+	Blocks    []string `json:"blocks,omitempty"` // native 接口返回的内容块类型
 	Text      string   `json:"text,omitempty"`
 	OutTokens int      `json:"out_tokens,omitempty"`
 	Error     string   `json:"error,omitempty"`
@@ -160,6 +160,7 @@ func decode(raw []byte, r *record) error {
 		}
 		r.Stop, r.OutTokens = m.StopReason, m.Usage.OutputTokens
 		for _, b := range m.Content {
+			r.Blocks = append(r.Blocks, b.Type)
 			switch b.Type {
 			case "tool_use":
 				r.Inputs = append(r.Inputs, string(b.Input))
@@ -324,6 +325,7 @@ func main() {
 	only := flag.String("scenarios", "", "逗号分隔，默认全部")
 	reps := flag.Int("n", 1, "每个场景的次数")
 	maxTokens := flag.Int("max-tokens", 8192, "输出上限")
+	interval := flag.Duration("interval", 2*time.Second, "两次请求开始之间的间隔，避免触发速率限制")
 	cut := flag.Int("cut", 100, "cut 场景的输出上限，每次重复递增 5")
 	flag.Parse()
 
@@ -345,35 +347,31 @@ func main() {
 	c := client{*base, key, *model, *transport, *effort, *noThink, &http.Client{Timeout: 3 * time.Minute}}
 
 	var recs []record
-	var mu sync.Mutex
-	var wg sync.WaitGroup
-	sem := make(chan struct{}, 4)
-	for _, s := range scenarios {
-		if *only != "" && !strings.Contains(","+*only+",", ","+s.Name+",") {
-			continue
-		}
-		for i := range *reps {
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
-				sem <- struct{}{}
-				defer func() { <-sem }()
-				limit := *maxTokens
-				if s.MaxTokens < 0 {
-					limit = *cut + 5*i
-				}
-				r, err := c.call(s, limit)
-				r.Rep = i
-				if err != nil {
-					r.Error = err.Error()
-				}
-				mu.Lock()
-				recs = append(recs, r)
-				mu.Unlock()
-			}()
+	tick := time.NewTicker(*interval)
+	defer tick.Stop()
+run:
+	for i := range *reps {
+		for _, s := range scenarios {
+			if *only != "" && !strings.Contains(","+*only+",", ","+s.Name+",") {
+				continue
+			}
+			limit := *maxTokens
+			if s.MaxTokens < 0 {
+				limit = *cut + 5*i
+			}
+			r, err := c.call(s, limit)
+			r.Rep = i
+			if err != nil {
+				r.Error = err.Error()
+			}
+			recs = append(recs, r)
+			// 限流或额度用完时继续请求没有意义，直接停下。
+			if strings.HasPrefix(r.Error, "HTTP 429") {
+				break run
+			}
+			<-tick.C
 		}
 	}
-	wg.Wait()
 	if *out != "" {
 		f, err := os.OpenFile(*out, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 		if err != nil {
