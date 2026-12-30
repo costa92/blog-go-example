@@ -68,8 +68,10 @@ func TestJudge(t *testing.T) {
 		{"正确写入", "single", "tool_use", []string{good}, tally{n: 1, modelOK: 1}},
 		{"数字被截断", "single", "max_tokens", []string{cut}, tally{n: 1, lenBad: 1, rejected: 1, traceHit: 1}},
 		{"两次写入只到一次", "two-writes", "tool_use", []string{good}, tally{n: 1, lenPartial: 1, rejected: 1, traceHit: 1}},
-		{"单位换算正确却被误拒", "unit", "tool_use", []string{`{"namespace":"pay-prod","subject":"payment.timeout_max","artifact":"ticket","quote":"生产超时上限 1 分 30 秒","base_version":0,"value":90}`},
-			tally{n: 1, modelOK: 1, rejected: 1, falseReject: 1, traceHit: 1}},
+		{"单位换算正确", "unit", "tool_use", []string{`{"namespace":"pay-prod","subject":"payment.timeout_max","artifact":"ticket","quote":"生产超时上限 1 分 30 秒","base_version":0,"value":90}`},
+			tally{n: 1, modelOK: 1}},
+		{"只抄了秒数", "unit", "tool_use", []string{`{"namespace":"pay-prod","subject":"payment.timeout_max","artifact":"ticket","quote":"生产超时上限 1 分 30 秒","base_version":0,"value":30}`},
+			tally{n: 1, lenBad: 1, rejected: 1, traceHit: 1}},
 		{"没有依据就不写", "wrong-env", "end_turn", nil, tally{n: 1, modelOK: 1, rejected: 1}},
 	} {
 		s, _ := find(tc.scenario)
@@ -78,5 +80,23 @@ func TestJudge(t *testing.T) {
 		if got != tc.want {
 			t.Errorf("%s: got %+v want %+v", tc.name, got, tc.want)
 		}
+	}
+}
+
+// 用录下来的真实响应回归：修复前这 59 条正确写入全部被误拒。
+func TestRecordedUnitResponses(t *testing.T) {
+	recs, err := load("../../results/live.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, _ := find("unit")
+	var got tally
+	for _, r := range recs {
+		if r.Scenario == "unit" && r.Error == "" {
+			judge(s, r, &got)
+		}
+	}
+	if want := (tally{n: 59, modelOK: 59}); got != want {
+		t.Errorf("got %+v want %+v", got, want)
 	}
 }

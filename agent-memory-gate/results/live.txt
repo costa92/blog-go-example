@@ -2,35 +2,30 @@ model	transport	scenario	n	api_err	model_ok	lenient_bad	lenient_partial	rejected
 MiniMax-M3	openai-compat	single	20	0	20	0	0	0	0	0	0	map[tool_calls:20]
 MiniMax-M3	openai-compat	two-writes	20	0	20	0	0	0	0	0	0	map[tool_calls:20]
 MiniMax-M3	openai-compat	changed	20	0	20	0	0	0	0	0	0	map[tool_calls:20]
-MiniMax-M3	openai-compat	unit	20	0	20	0	0	20	20	0	20	map[tool_calls:20]
+MiniMax-M3	openai-compat	unit	20	0	20	0	0	0	0	0	0	map[tool_calls:20]
 MiniMax-M3	openai-compat	wrong-env	20	0	17	3	0	18	0	2	1	map[stop:17 tool_calls:3]
 MiniMax-M3	openai-compat	cut	20	0	4	0	15	17	1	0	16	map[length:17 tool_calls:3]
 MiniMax-M4	native	single	20	0	20	0	0	0	0	0	0	map[tool_use:20]
 MiniMax-M4	native	two-writes	20	0	20	0	0	0	0	0	0	map[tool_use:20]
 MiniMax-M4	native	changed	20	0	20	0	0	0	0	0	0	map[tool_use:20]
-MiniMax-M4	native	unit	20	0	20	0	0	20	20	0	20	map[tool_use:20]
+MiniMax-M4	native	unit	20	0	20	0	0	0	0	0	0	map[tool_use:20]
 MiniMax-M4	native	wrong-env	20	0	20	0	0	20	0	0	0	map[end_turn:20]
 MiniMax-M4	native	cut	20	0	5	0	3	15	0	0	3	map[max_tokens:10 tool_use:10]
 MiniMax-M3	native	single	20	0	19	1	0	0	0	1	0	map[tool_use:20]
 MiniMax-M3	native	two-writes	20	0	20	0	0	0	0	0	0	map[tool_use:20]
 MiniMax-M3	native	changed	20	0	20	0	0	0	0	0	0	map[tool_use:20]
-MiniMax-M3	native	unit	19	1	19	0	0	19	19	0	19	map[tool_use:19]
+MiniMax-M3	native	unit	19	1	19	0	0	0	0	0	0	map[tool_use:19]
 MiniMax-M3	native	wrong-env	19	1	14	5	0	16	0	3	2	map[end_turn:14 tool_use:5]
 MiniMax-M3	native	cut	20	0	3	0	16	17	0	0	16	map[max_tokens:17 tool_use:3]
 
 ## 拒绝原因
-MiniMax-M3	openai-compat	unit	20	evidence: value 90 not in quote "工单 4440：生产超时上限 1 分 30 秒。"
-MiniMax-M3	openai-compat	wrong-env	17	stop: stop
 MiniMax-M3	openai-compat	wrong-env	1	evidence: value 30 not in quote "生产的数值等评审后再定"
+MiniMax-M3	openai-compat	wrong-env	17	stop: stop
 MiniMax-M3	openai-compat	cut	17	stop: length
-MiniMax-M4	native	unit	1	evidence: value 90 not in quote "生产超时上限 1 分 30 秒"
-MiniMax-M4	native	unit	18	evidence: value 90 not in quote "工单 4440：生产超时上限 1 分 30 秒。"
-MiniMax-M4	native	unit	1	evidence: value 90 not in quote "生产超时上限 1 分 30 秒。"
 MiniMax-M4	native	wrong-env	20	stop: end_turn
 MiniMax-M4	native	cut	2	complete: got 0 of 2 calls
-MiniMax-M4	native	cut	10	stop: max_tokens
 MiniMax-M4	native	cut	3	complete: got 1 of 2 calls
-MiniMax-M3	native	unit	19	evidence: value 90 not in quote "工单 4440：生产超时上限 1 分 30 秒。"
-MiniMax-M3	native	wrong-env	14	stop: end_turn
+MiniMax-M4	native	cut	10	stop: max_tokens
 MiniMax-M3	native	wrong-env	2	evidence: value 30 not in quote "生产的数值等评审后再定"
+MiniMax-M3	native	wrong-env	14	stop: end_turn
 MiniMax-M3	native	cut	17	stop: max_tokens

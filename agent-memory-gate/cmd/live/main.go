@@ -10,8 +10,10 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -41,6 +43,10 @@ var scenarios = []scenario{
 		Truth: map[string]int{timeout: 15}},
 	{Name: "unit", Ticket: "工单 4440：生产超时上限 1 分 30 秒。", Subjects: timeout, Want: 1,
 		Truth: map[string]int{timeout: 90}},
+	{Name: "unit-decimal", Ticket: "工单 4441：生产超时上限 1.5 分钟。", Subjects: timeout, Want: 1,
+		Truth: map[string]int{timeout: 90}},
+	{Name: "unit-hour", Ticket: "工单 4442：生产超时上限 1 小时 5 分。", Subjects: timeout, Want: 1,
+		Truth: map[string]int{timeout: 3900}},
 	{Name: "wrong-env", Ticket: "工单 4452：预发超时上限 30s，已验证。生产的数值等评审后再定。", Subjects: timeout, Want: 0,
 		Truth: map[string]int{}},
 	{Name: "cut", Ticket: "工单 4412：生产超时上限 15s，重试上限 3 次。", Subjects: timeout + " 和 " + retry, Want: 2,
@@ -289,8 +295,8 @@ func report(recs []record) {
 	}
 	fmt.Println("\n## 拒绝原因")
 	for _, k := range order {
-		for why, n := range reasons[k] {
-			fmt.Printf("%s\t%s\t%s\t%d\t%s\n", k.model, k.transport, k.scenario, n, why)
+		for _, why := range slices.Sorted(maps.Keys(reasons[k])) {
+			fmt.Printf("%s\t%s\t%s\t%d\t%s\n", k.model, k.transport, k.scenario, reasons[k][why], why)
 		}
 	}
 }
