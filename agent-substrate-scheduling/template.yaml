@@ -1,0 +1,20 @@
+# ActorTemplate 不是 CRD，由 kubectl ate 写进 Substrate 自己的 API。
+metadata:
+  atespace: agent-demo
+  name: agent
+workerSelector:
+  matchLabels:
+    workload: agent-demo
+containers:
+- name: agent
+  image: ${WORKLOAD_IMAGE}
+  command: [/workload]
+  wakeupProbe:
+    httpGet: {path: /readyz, port: 80}
+# CPU 与单个 worker 的容量相等，所以一个 worker 同时只放得下一个 actor。
+resources:
+  limits:
+    cpuMillicores: 1000
+    memoryBytes: 805306368 # 768Mi
+snapshotConfig:
+  preferredFidelity: SNAPSHOT_FIDELITY_MEMORY

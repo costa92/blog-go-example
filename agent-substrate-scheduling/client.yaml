@@ -1,0 +1,39 @@
+# 集群内的测量客户端。不用 kubectl ate proxy 计时：它为每个新连接查两次 API Server，
+# 连续新建连接几次就会撞上 client-go 的默认限流，每次多出约 400ms。
+#
+# 安装时用 --ingress-allowed-spiffe-ids 放行了 atenet-client 这个身份，但没有对应的 ServiceAccount。
+# 这里补建它只为本地实验，不要照搬到共享集群。
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: atenet-client
+  namespace: ate-system
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bench-client
+  namespace: ate-system
+spec:
+  serviceAccountName: atenet-client
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: curl
+    image: mirror.gcr.io/curlimages/curl:8.11.1
+    command: ["sleep", "infinity"]
+    volumeMounts:
+    - {name: router-client, mountPath: /run/router-client}
+  volumes:
+  - name: router-client
+    projected:
+      sources:
+      - podCertificate:
+          signerName: podidentity.podcert.ate.dev/identity
+          keyType: ECDSAP256
+          credentialBundlePath: credential-bundle.pem
+      - clusterTrustBundle:
+          signerName: servicedns.podcert.ate.dev/identity
+          labelSelector:
+            matchLabels: {podcert.ate.dev/canarying: live}
+          path: router-ca.pem

@@ -52,3 +52,4 @@
 - [Go MCP 网关：readOnlyHint 不能当鉴权](mcp-gateway-tool-risk/README.md)：同一组工具分别用官方 go-sdk 和零依赖的 go-mcp 实现，对比透传标注、只看 Mcp-Name 头、toolRisk + CEL 三种自写网关鉴权和 agentgateway 1.8.0，记录 viewer 角色的越权写入，以及网关剥头、不放行 server/discover 时客户端静默降级到 2025-11-25，附原始记录。
 - [Superpowers 计划导入 GSD](superpowers-gsd-workflow/README.md)：一个小 Go 命令行上实跑 brainstorming → writing-plans → `/gsd-import` 的三种导入情形，再比较 `/gsd-execute-phase` 和 `executing-plans` 的耗时与费用，附汇总数据。
 - [CLAUDE.md 长度与规则遵守率](claude-md-length/README.md)：同样 8 条可判定规则放进 50 到 1500 行、`@import`、埋进列表和改用 hook 的各版 CLAUDE.md，10 个 Go 小任务上打分，附首轮 token 和原始结果。
+- [Agent Substrate 调度实测](agent-substrate-scheduling/README.md)：kind 集群里测 actor 挂起 / 恢复、池满等待、30 个 actor 复用 3 个 worker 和状态大小的影响，对照新建 Pod，附原始结果。

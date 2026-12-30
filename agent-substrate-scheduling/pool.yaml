@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agent-demo
+---
+# WorkerPool 是 Kubernetes CRD：3 个常驻 worker Pod，由 kube-scheduler 放到节点上。
+apiVersion: ate.dev/v1
+kind: WorkerPool
+metadata:
+  name: agent-demo
+  namespace: agent-demo
+  labels:
+    workload: agent-demo
+spec:
+  replicas: 3
+  workerImage: ${WORKER_IMAGE}
+  sandboxClasses:
+  - name: gvisor
+  template:
+    # limits 是 Substrate 调度器看到的容量，requests 是 kube-scheduler 看到的占用。
+    resources:
+      limits: {cpu: "1", memory: 1Gi}
+      requests: {cpu: 250m, memory: 1Gi}

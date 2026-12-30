@@ -1,0 +1,10 @@
+{"kind": "full", "case": "never", "i": 1, "status": 503, "ms": 5002.6, "body": "actor agent-demo/full-3 unavailable: no worker has room for the actor"}
+{"kind": "full", "case": "freed_after_2s", "i": 1, "status": 200, "ms": 2119.5, "body": "1"}
+{"kind": "full", "case": "never", "i": 2, "status": 503, "ms": 5004.8, "body": "actor agent-demo/full-3 unavailable: no worker has room for the actor"}
+{"kind": "full", "case": "freed_after_2s", "i": 2, "status": 200, "ms": 2097.5, "body": "2"}
+{"kind": "full", "case": "never", "i": 3, "status": 503, "ms": 5003.5, "body": "actor agent-demo/full-3 unavailable: no worker has room for the actor"}
+{"kind": "full", "case": "freed_after_2s", "i": 3, "status": 200, "ms": 2414.7, "body": "3"}
+{"kind": "full", "case": "never", "i": 4, "status": 503, "ms": 5003.1, "body": "actor agent-demo/full-3 unavailable: no worker has room for the actor"}
+{"kind": "full", "case": "freed_after_2s", "i": 4, "status": 200, "ms": 2107.4, "body": "4"}
+{"kind": "full", "case": "never", "i": 5, "status": 503, "ms": 5002.9, "body": "actor agent-demo/full-3 unavailable: no worker has room for the actor"}
+{"kind": "full", "case": "freed_after_2s", "i": 5, "status": 200, "ms": 2376.5, "body": "5"}
